@@ -1,0 +1,63 @@
+{
+  "Version": "1.0.0",
+  "Author": "João Victor Meira",
+  "Name": "Volume do App",
+  "Description": "Controla o volume do programa em foco pelo dial ou por botões e mostra um popup na tela com o nome do programa e o volume.",
+  "Icon": "assets/icons/plugin.svg",
+  "Category": "Volume do App",
+  "CategoryIcon": "assets/icons/category.svg",
+  "CodePath": "plugin/app.js",
+  "Type": "JavaScript",
+  "SupportedInMultiActions": false,
+  "PrivateAPI": true,
+  "UUID": "br.com.meyrx.appvolume",
+  "Actions": [
+    {
+      "Name": "Volume do app (dial)",
+      "Icon": "assets/icons/dial.svg",
+      "PropertyInspectorPath": "property-inspector/volume/inspector.html",
+      "state": 0,
+      "States": [{ "Image": "assets/icons/dial.svg" }],
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$UA1" },
+      "Tooltip": "Girar muda o volume do programa em foco; apertar liga/desliga o mudo",
+      "UUID": "br.com.meyrx.appvolume.dial",
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Aumentar volume do app",
+      "Icon": "assets/icons/up.svg",
+      "PropertyInspectorPath": "property-inspector/volume/inspector.html",
+      "state": 0,
+      "States": [{ "Image": "assets/icons/up.svg" }],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Aumenta o volume do programa em foco (segurando, continua aumentando)",
+      "UUID": "br.com.meyrx.appvolume.up",
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Diminuir volume do app",
+      "Icon": "assets/icons/down.svg",
+      "PropertyInspectorPath": "property-inspector/volume/inspector.html",
+      "state": 0,
+      "States": [{ "Image": "assets/icons/down.svg" }],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Diminui o volume do programa em foco (segurando, continua diminuindo)",
+      "UUID": "br.com.meyrx.appvolume.down",
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Mudo do app",
+      "Icon": "assets/icons/mute.svg",
+      "PropertyInspectorPath": "property-inspector/volume/inspector.html",
+      "state": 0,
+      "States": [{ "Image": "assets/icons/mute.svg" }],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Liga/desliga o mudo do programa em foco",
+      "UUID": "br.com.meyrx.appvolume.mute",
+      "SupportedInMultiActions": false
+    }
+  ],
+  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "Software": { "MinVersion": "2.1.4" }
+}

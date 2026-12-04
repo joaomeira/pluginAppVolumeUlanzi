@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+  <title>Volume do App</title>
+  <link rel="stylesheet" href="../../libs/css/uspi.css">
+  <style>
+    .hint { opacity: .7; font-size: 11px; line-height: 1.4; }
+    .uspi-item.hint { display: block; margin-left: var(--uspi-label-width); padding-left: 10px; margin-right: 10px; }
+    .section { margin: 14px 10px 2px; font-size: 12px; font-weight: 700; opacity: .85; }
+    .hidden-row { display: none !important; }
+    .btn { width: auto; height: auto; padding: 5px 14px; border-radius: 4px; border: 0; cursor: pointer; background: #4cc9f0; color: #111; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="uspi-wrapper hidden">
+    <form id="property-inspector">
+      <div class="uspi-item" id="step-row">
+        <div class="uspi-item-label" id="step-label">Passo</div>
+        <select class="uspi-item-value select" id="step">
+          <option value="1">1%</option>
+          <option value="2">2%</option>
+          <option value="3">3%</option>
+          <option value="5">5%</option>
+          <option value="10">10%</option>
+        </select>
+      </div>
+      <div class="uspi-item">
+        <div class="uspi-item-label">Sem som no app</div>
+        <select class="uspi-item-value select" id="fallback">
+          <option value="master">Mudar o volume geral</option>
+          <option value="last">Mudar o último app com som</option>
+          <option value="none">Não fazer nada</option>
+        </select>
+      </div>
+
+      <div class="section">Popup na tela</div>
+      <div class="uspi-item">
+        <div class="uspi-item-label">Mostrar popup</div>
+        <select class="uspi-item-value select" id="popup">
+          <option value="yes">Sim</option>
+          <option value="no">Não</option>
+        </select>
+      </div>
+      <div class="uspi-item popup-row">
+        <div class="uspi-item-label">Nome do programa</div>
+        <select class="uspi-item-value select" id="showName">
+          <option value="yes">Mostrar</option>
+          <option value="no">Esconder</option>
+        </select>
+      </div>
+      <div class="uspi-item popup-row">
+        <div class="uspi-item-label">Barra de volume</div>
+        <select class="uspi-item-value select" id="showVolume">
+          <option value="yes">Mostrar</option>
+          <option value="no">Esconder</option>
+        </select>
+      </div>
+      <div class="uspi-item popup-row">
+        <div class="uspi-item-label">Posição</div>
+        <select class="uspi-item-value select" id="position">
+          <option value="bottom">Embaixo, no centro</option>
+          <option value="top">Em cima, no centro</option>
+          <option value="center">No meio da tela</option>
+          <option value="topright">Canto superior direito</option>
+          <option value="bottomright">Canto inferior direito</option>
+        </select>
+      </div>
+      <div class="uspi-item popup-row">
+        <div class="uspi-item-label">Duração</div>
+        <select class="uspi-item-value select" id="duration">
+          <option value="800">0,8 segundo</option>
+          <option value="1500">1,5 segundo</option>
+          <option value="2500">2,5 segundos</option>
+          <option value="4000">4 segundos</option>
+        </select>
+      </div>
+      <div class="uspi-item popup-row">
+        <div class="uspi-item-label">Tamanho</div>
+        <select class="uspi-item-value select" id="size">
+          <option value="0.8">Pequeno</option>
+          <option value="1">Médio</option>
+          <option value="1.3">Grande</option>
+        </select>
+      </div>
+      <div class="uspi-item popup-row">
+        <div class="uspi-item-label"></div>
+        <button type="button" class="btn" id="test">Testar popup</button>
+      </div>
+    </form>
+
+    <div class="uspi-item hint" id="hint"></div>
+  </div>
+
+  <script src="../../libs/js/constants.js"></script>
+  <script src="../../libs/js/eventEmitter.js"></script>
+  <script src="../../libs/js/timers.js"></script>
+  <script src="../../libs/js/utils.js"></script>
+  <script src="../../libs/js/ulanziApi.js"></script>
+  <script>
+    (function () {
+      const FIELDS = ['step', 'fallback', 'popup', 'showName', 'showVolume', 'position', 'duration', 'size'];
+      const $ = (id) => document.getElementById(id);
+      let SETTINGS = {};
+      let ready = false;
+      const kind = () => String($UD.uuid || '').split('.').pop();
+      const defaults = () => ({ step: kind() === 'dial' ? '2' : '5', fallback: 'master', popup: 'yes', showName: 'yes', showVolume: 'yes', position: 'bottom', duration: '1500', size: '1' });
+
+      function sync() {
+        const k = kind();
+        $('step-row').classList.toggle('hidden-row', k === 'mute');
+        $('step-label').textContent = k === 'dial' ? 'Cada clique do dial' : 'Cada toque';
+        document.querySelectorAll('.popup-row').forEach((r) => r.classList.toggle('hidden-row', $('popup').value === 'no'));
+        $('hint').innerHTML = {
+          dial: 'Gire para mudar o volume do programa que está na frente. Aperte para ligar/desligar o mudo. Girando com o dial apertado, o passo é 3x maior.',
+          up: 'Aumenta o volume do programa que está na frente. Segurando o botão, continua aumentando.',
+          down: 'Diminui o volume do programa que está na frente. Segurando o botão, continua diminuindo.',
+          mute: 'Liga/desliga o mudo do programa que está na frente.',
+        }[k] + ' O botão mostra sempre o programa que vai ser controlado e o volume dele.';
+      }
+      function fill() {
+        const d = defaults();
+        for (const k of FIELDS) $(k).value = SETTINGS[k] != null && SETTINGS[k] !== '' ? SETTINGS[k] : d[k];
+        sync();
+      }
+      function save() {
+        for (const k of FIELDS) SETTINGS[k] = $(k).value;
+        sync();
+        $UD.sendParamFromPlugin(SETTINGS);
+      }
+
+      $UD.connect();
+      $UD.onConnected(() => {
+        ready = true;
+        document.querySelector('.uspi-wrapper').classList.remove('hidden');
+        fill();
+        $('property-inspector').addEventListener('change', save);
+        $('test').addEventListener('click', () => { save(); setTimeout(() => $UD.sendToPlugin({ type: 'testPopup' }), 150); });
+      });
+      const load = (j) => { if (j && j.param) { SETTINGS = { ...j.param }; if (ready) fill(); } };
+      $UD.onAdd(load);
+      $UD.onParamFromApp(load);
+    })();
+  </script>
+</body>
+</html>

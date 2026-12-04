@@ -1,0 +1,60 @@
+name: release-plugin
+
+# Cria uma GitHub Release com o zip do plugin sempre que o manifest.json muda
+# na main (ou seja, quando a versão sobe). A Ulanzi Community Store usa a
+# release mais recente como download.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.ulanziPlugin/manifest.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Versão do manifest
+        id: meta
+        run: |
+          dir=$(ls -d *.ulanziPlugin | head -1)
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r .Version "$dir/manifest.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Release já existe?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.meta.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v${{ steps.meta.outputs.version }} já existe, nada a fazer."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instalar dependências do plugin
+        if: steps.check.outputs.exists == 'false'
+        working-directory: ${{ steps.meta.outputs.dir }}
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: Montar o zip
+        if: steps.check.outputs.exists == 'false'
+        run: zip -r "${{ steps.meta.outputs.dir }}.zip" "${{ steps.meta.outputs.dir }}" -x "*.DS_Store" "*/appvolume-plugin.log" "*/package-lock.json"
+
+      - name: Criar release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          gh release create "v$VERSION" --title "v$VERSION" --generate-notes --latest "${{ steps.meta.outputs.dir }}.zip"

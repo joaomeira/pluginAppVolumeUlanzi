@@ -1,0 +1,14 @@
+{
+  "name": "ulanzi-appvolume-plugin",
+  "version": "1.0.0",
+  "description": "Volume do programa em foco para Ulanzi Studio, com popup na tela",
+  "type": "module",
+  "main": "plugin/app.js",
+  "scripts": {
+    "start": "node plugin/app.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "8.18.0"
+  }
+}

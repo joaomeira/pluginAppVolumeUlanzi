@@ -1,0 +1,10 @@
+{
+  "cover": "resources/cover.png",
+  "screenshots": [
+    "resources/screenshot-popup.png",
+    "resources/screenshot-config.png"
+  ],
+  "longDescription": "Controle o volume **só do programa que está na frente** pelo dial ou por botões do Ulanzi Deck — e saiba sempre **qual programa** está mudando e **quanto** está o volume.\n\n- **Dial**: gire para mudar o volume, aperte para ligar/desligar o mudo. Girando com o dial apertado, o passo é 3x maior.\n- **Botões** de aumentar e diminuir (segurando, continua mudando) e de **mudo**.\n- O botão mostra o **ícone, o nome e o volume** do programa em foco o tempo todo.\n- **Popup na tela** opcional com o nome do programa e uma barra de volume. Dá para mostrar só o nome, só a barra ou os dois, escolher a posição, a duração e o tamanho. O popup não rouba o foco.\n- Quando o programa em foco não tem som: mudar o volume geral, mudar o último programa com som ou não fazer nada.\n- Navegadores (que tocam o som em outro processo) e apps da Microsoft Store funcionam.\n\nSó Windows.",
+  "deviceTypes": ["deck"],
+  "tags": ["volume", "audio", "som", "mixer", "dial", "encoder", "app", "popup"]
+}
