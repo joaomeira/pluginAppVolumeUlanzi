@@ -1,5 +1,5 @@
 {
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Author": "João Victor Meira",
   "Name": "Volume do App",
   "Description": "Controla o volume do programa em foco pelo dial ou por botões e mostra um popup na tela com o nome do programa e o volume.",
