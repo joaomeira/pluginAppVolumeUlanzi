@@ -14,7 +14,8 @@ New-Item -ItemType Directory -Force $dest | Out-Null
 robocopy $src $dest /E /XD .git node_modules /XF appvolume-plugin.log /NFL /NDL /NJH /NP
 if ($LASTEXITCODE -ge 8) { throw "robocopy falhou (código $LASTEXITCODE)" }
 
-if (-not (Test-Path (Join-Path $dest 'node_modules\ws'))) {
+# Sempre: alinha node_modules ao package-lock copiado (atualizações de dependência chegam também)
+& {
     Push-Location $dest
     try { npm install --omit=dev --no-audit --no-fund } finally { Pop-Location }
 }
