@@ -1,5 +1,7 @@
 # Volume do App para Ulanzi Studio
 
+[![Available on Ulanzi Community Store](https://raw.githubusercontent.com/narlei/ulanzicommunitystore/main/docs/badges/ulanzi-community-store.svg)](https://ulanzicommunitystore.narlei.com)
+
 Plugin para o **Ulanzi Studio** (Ulanzi Deck D200 e compatíveis) que muda o volume **só do programa que está na frente**, pelo dial ou por botões — e mostra **qual programa** está mudando e **quanto** está o volume, no botão e num popup na tela.
 
 ## Ações
